@@ -1,0 +1,6 @@
+# Copy to .dev.vars for local wrangler dev. Leave a value blank to keep that feature off.
+# Never commit real keys.
+
+ENRICHMENT_API_KEY=
+SEARCH_API_KEY=
+DIGEST_TOKEN=
