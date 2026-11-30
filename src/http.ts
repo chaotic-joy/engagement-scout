@@ -19,6 +19,7 @@ import { enrichmentKey, resolveEnrichmentProvider } from "./enrichment";
 import { errorMessage } from "./log";
 import { enrichPersonRecord, loadSample, removePerson, runRefresh } from "./refresh";
 import { resolveSearchProvider, searchKey } from "./search";
+import { defaultCompany } from "./simplii";
 
 const MAX_BODY = 1_000_000;
 
@@ -250,7 +251,7 @@ function personFromBody(body: unknown):
     name: name.slice(0, 200),
     linkedinUrl,
     title: optionalText(body, "title"),
-    company: optionalText(body, "company"),
+    company: defaultCompany(optionalText(body, "company")),
     seniority,
     topics: splitTopics(Array.isArray(topicsValue) ? topicsValue.filter((item): item is string => typeof item === "string") : stringField(body, "topics")),
     location: optionalText(body, "location"),

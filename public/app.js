@@ -155,7 +155,7 @@ function shell(page) {
         "a",
         { class: "brand", href: "/" },
         h("span", { class: "mark", "aria-hidden": "true" }, compass()),
-        h("span", {}, h("h1", {}, "Engagement Scout"), h("p", {}, "Talks, panels, judging, and mentoring")),
+        h("span", {}, h("h1", {}, "Engagement Scout"), h("p", {}, "for Simplii Financial")),
       ),
       h(
         "nav",
@@ -167,6 +167,11 @@ function shell(page) {
     ),
     ...banners,
     h("main", { id: "main" }, state.error ? h("p", { class: "error", role: "alert" }, state.error) : null, state.notice ? h("p", { class: "notice" }, state.notice) : null, page),
+    h(
+      "footer",
+      { class: "privacy" },
+      "Enrichment sends LinkedIn URLs to a paid provider. Use it only with Simplii Financial’s approval, and only for employees.",
+    ),
   );
 }
 
@@ -182,7 +187,7 @@ function rosterPage() {
     h(
       "div",
       { class: "page-head" },
-      h("div", {}, h("h2", {}, "Roster"), h("p", { class: "lede" }, "Add people one at a time or upload a CSV. Profiles stay in D1. Without an enrichment key, Scout uses the title, seniority, topics, and location you provide.")),
+      h("div", {}, h("h2", {}, "Roster"), h("p", { class: "lede" }, "Add Simplii Financial colleagues one at a time or with a CSV. A blank company is saved as Simplii Financial. Without an enrichment key, Scout keeps the title, seniority, topics, and location you entered.")),
       h("a", { class: "button", href: "/activity" }, "Find opportunities"),
     ),
     h(
@@ -211,6 +216,7 @@ function rosterPage() {
           field("Name", "text", "name", { required: true }),
           field("LinkedIn URL", "url", "linkedinUrl", { placeholder: "https://www.linkedin.com/in/…" }),
           field("Title", "text", "title"),
+          field("Company", "text", "company", { value: "Simplii Financial" }),
           h(
             "label",
             {},
@@ -256,7 +262,7 @@ function personCard(person) {
       h("a", { class: "button", href: `/people/${encodeURIComponent(person.id)}` }, "View matches"),
     ),
     person.topics.length ? h("ul", { class: "chips" }, ...person.topics.map((topic) => h("li", {}, topic))) : null,
-    h("p", { class: "quiet" }, enrichmentLine(person)),
+    employerFlag(person),
     h(
       "div",
       { class: "actions" },
@@ -283,7 +289,7 @@ function personPage() {
       h("p", { class: "meta" }, [person.title, person.company, person.location, labelize(person.seniority)].filter(Boolean).join(" · ")),
       person.linkedinUrl ? h("p", {}, h("a", { href: person.linkedinUrl, target: "_blank", rel: "noreferrer" }, "LinkedIn profile")) : null,
       h("ul", { class: "chips" }, ...[...person.topics, ...person.skills].map((topic) => h("li", {}, topic))),
-      h("p", { class: "quiet" }, enrichmentLine(person)),
+      employerFlag(person),
     ),
     h("h3", { class: "serif" }, "Ranked matches"),
     state.matches.length
@@ -455,6 +461,13 @@ function selectField(label, name, options, current) {
 
 function tile(label, value) {
   return h("article", { class: "card tile" }, h("p", { class: "eyebrow" }, label), h("strong", {}, value));
+}
+
+function employerFlag(person) {
+  if (person.employerReview) {
+    return h("p", { class: "flag" }, person.enrichmentNote || "Review employer. Enrichment shows a current employer other than Simplii Financial.");
+  }
+  return h("p", { class: "quiet" }, enrichmentLine(person));
 }
 
 function enrichmentLine(person) {

@@ -7,6 +7,7 @@ import {
   type PersonProfile,
   type Seniority,
 } from "./domain";
+import { isSimpliiEmployer } from "./simplii";
 
 export const MINIMUM_SCORE = 32;
 
@@ -30,7 +31,28 @@ const TOPIC_NEEDLES: Record<string, string[]> = {
   hackathon: ["hackathon", "hackathons"],
   climate: ["climate", "sustainability"],
   "open source": ["open source"],
+  banking: ["banking", "digital banking", "financial services", "fintech"],
+  "digital banking": ["digital banking", "fintech", "banking"],
+  "financial services": ["financial services", "banking", "fintech"],
+  design: ["design", "ux", "user experience", "service design", "product design"],
+  ux: ["ux", "user experience", "product design", "service design"],
+  "product management": ["product management", "product manager"],
+  marketing: ["marketing"],
+  leadership: ["leadership", "executive"],
 };
+
+const DOMAIN_FIT: Array<{ label: string; pattern: RegExp }> = [
+  { label: "fintech", pattern: /\b(fintech|financial technology)\b/i },
+  { label: "digital banking", pattern: /\bdigital banking\b/i },
+  { label: "banking", pattern: /\b(banking|financial services)\b/i },
+  { label: "design", pattern: /\b(ux|user experience|product design|service design)\b/i },
+  { label: "product management", pattern: /\b(product management|product manager)\b/i },
+  { label: "engineering", pattern: /\b(engineering|software engineering)\b/i },
+  { label: "data", pattern: /\b(data engineering|data science|analytics)\b/i },
+  { label: "marketing", pattern: /\bmarketing\b/i },
+  { label: "leadership", pattern: /\b(leadership|executive)\b/i },
+  { label: "women in finance", pattern: /\b(women in finance|women in banking|diversity|dei)\b/i },
+];
 
 export interface ScoredMatch {
   score: number;
@@ -45,18 +67,19 @@ export function scoreMatch(person: PersonProfile, opportunity: OpportunityProfil
   const seniorType = SENIOR_TYPES.has(opportunity.type);
   const juniorType = JUNIOR_TYPES.has(opportunity.type);
 
+  const role = simpliiRole(person);
   if (seniorish && seniorType) {
     score += person.seniority === "expert" && (opportunity.type === "keynote" || opportunity.type === "panel") ? 46 : 36;
-    reasons.push(`${seniorityLabel(person.seniority)} profile fits a ${typeLabel(opportunity.type)}`);
+    reasons.push(fitLine(role, person.seniority, `fits a ${typeLabel(opportunity.type)}`));
   } else if (juniorish && juniorType) {
     score += 36;
-    reasons.push(`${seniorityLabel(person.seniority)} profile fits ${typeLabel(opportunity.type)}`);
+    reasons.push(fitLine(role, person.seniority, `fits ${typeLabel(opportunity.type)}`));
   } else if (person.seniority === "unknown") {
     score += 18;
-    reasons.push("Seniority was not set, so this is only a general fit");
+    reasons.push(fitLine(role, person.seniority, "has no seniority set, so this is only a general fit"));
   } else {
     score += 6;
-    reasons.push(`${seniorityLabel(person.seniority)} is a weak fit for ${typeLabel(opportunity.type)}`);
+    reasons.push(fitLine(role, person.seniority, `is a weak fit for ${typeLabel(opportunity.type)}`));
   }
 
   const overlap = topicOverlap(person, opportunity);
@@ -64,6 +87,10 @@ export function scoreMatch(person: PersonProfile, opportunity: OpportunityProfil
     score += Math.min(30, overlap.length * 15);
     reasons.push(`Shared focus on ${formatList(overlap.slice(0, 3))}`);
   }
+
+  const domain = domainFit(opportunity);
+  score += domain.score;
+  if (domain.label && overlap.length === 0) reasons.push(`Relevant to ${domain.label}`);
 
   const place = placeFit(person.location, opportunity.location, opportunity.isVirtual);
   score += place.score;
@@ -92,6 +119,25 @@ export function rankOpportunities<T extends OpportunityProfile>(
       if (b.score !== a.score) return b.score - a.score;
       return (a.deadline || "9999-99-99").localeCompare(b.deadline || "9999-99-99");
     });
+}
+
+function simpliiRole(person: PersonProfile): string | null {
+  if (!isSimpliiEmployer(person.company)) return null;
+  if (person.title?.trim()) return `${person.title.trim()} at Simplii Financial`;
+  return "Simplii Financial";
+}
+
+function fitLine(role: string | null, seniority: Seniority, ending: string): string {
+  if (role) return `${role} ${ending}`;
+  if (seniority === "unknown") return "Seniority was not set, so this is only a general fit";
+  const subject = seniority === "junior" || seniority === "intermediate" ? seniorityLabel(seniority) : seniorityLabel(seniority);
+  return `${subject} profile ${ending}`;
+}
+
+function domainFit(opportunity: OpportunityProfile): { score: number; label: string | null } {
+  const text = [opportunity.title, opportunity.summary, ...opportunity.topics].join(" ");
+  const match = DOMAIN_FIT.find((item) => item.pattern.test(text));
+  return match ? { score: 12, label: match.label } : { score: 0, label: null };
 }
 
 function topicOverlap(person: PersonProfile, opportunity: OpportunityProfile): string[] {

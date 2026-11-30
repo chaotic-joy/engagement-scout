@@ -14,6 +14,7 @@ export interface PersonRecord {
   enrichmentStatus: string;
   enrichmentNote: string | null;
   enrichedAt: string | null;
+  employerReview: boolean;
   isSample: boolean;
   createdAt: string;
   updatedAt: string;
@@ -61,6 +62,7 @@ export interface PersonInput {
   enrichmentStatus: string;
   enrichmentNote: string | null;
   enrichedAt?: string | null;
+  employerReview?: boolean;
   isSample?: boolean;
 }
 
@@ -77,6 +79,7 @@ interface PersonRow {
   enrichment_status: string;
   enrichment_note: string | null;
   enriched_at: string | null;
+  employer_review: number;
   is_sample: number;
   created_at: string;
   updated_at: string;
@@ -118,8 +121,8 @@ export async function insertPerson(db: D1Database, input: PersonInput): Promise<
     .prepare(
       `INSERT INTO people (
         id, name, linkedin_url, title, company, seniority, topics, skills, location,
-        enrichment_status, enrichment_note, enriched_at, is_sample, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        enrichment_status, enrichment_note, enriched_at, employer_review, is_sample, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(
       id,
@@ -134,6 +137,7 @@ export async function insertPerson(db: D1Database, input: PersonInput): Promise<
       input.enrichmentStatus,
       input.enrichmentNote,
       input.enrichedAt ?? null,
+      input.employerReview ? 1 : 0,
       input.isSample ? 1 : 0,
       now,
       now,
@@ -157,13 +161,14 @@ export async function updatePersonEnrichment(
     enrichmentStatus: string;
     enrichmentNote: string | null;
     enrichedAt: string | null;
+    employerReview: boolean;
   },
 ): Promise<void> {
   await db
     .prepare(
       `UPDATE people SET
         title = ?, company = ?, seniority = ?, topics = ?, skills = ?, location = ?,
-        enrichment_status = ?, enrichment_note = ?, enriched_at = ?, updated_at = ?
+        enrichment_status = ?, enrichment_note = ?, enriched_at = ?, employer_review = ?, updated_at = ?
       WHERE id = ?`,
     )
     .bind(
@@ -176,6 +181,7 @@ export async function updatePersonEnrichment(
       fields.enrichmentStatus,
       fields.enrichmentNote,
       fields.enrichedAt,
+      fields.employerReview ? 1 : 0,
       new Date().toISOString(),
       id,
     )
@@ -510,6 +516,7 @@ function mapPerson(row: PersonRow): PersonRecord {
     enrichmentStatus: row.enrichment_status,
     enrichmentNote: row.enrichment_note,
     enrichedAt: row.enriched_at,
+    employerReview: row.employer_review === 1,
     isSample: row.is_sample === 1,
     createdAt: row.created_at,
     updatedAt: row.updated_at,

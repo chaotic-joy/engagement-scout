@@ -1,4 +1,5 @@
 import { normalizeSeniority, uniqueStrings, type Seniority } from "./domain";
+import { defaultCompany } from "./simplii";
 
 export interface ParsedPerson {
   name: string;
@@ -94,7 +95,7 @@ export function parseCsv(input: string): CsvParseResult {
       name: record.name,
       linkedinUrl,
       title: emptyToNull(record.title),
-      company: emptyToNull(record.company),
+      company: defaultCompany(record.company),
       seniority: normalizeSeniority(record.seniority),
       topics: splitTopics(topicParts.join(";")),
       location: emptyToNull(record.location),

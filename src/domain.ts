@@ -32,6 +32,8 @@ export interface PersonProfile {
   topics: string[];
   skills: string[];
   location: string | null;
+  title?: string | null;
+  company?: string | null;
 }
 
 export interface OpportunityProfile {

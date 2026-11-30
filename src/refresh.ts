@@ -20,6 +20,7 @@ import { errorMessage, log } from "./log";
 import { buildQueries } from "./queries";
 import { SAMPLE_OPPORTUNITIES, SAMPLE_PEOPLE } from "./sample";
 import { resolveSearchProvider, searchKey } from "./search";
+import { employerNeedsReview } from "./simplii";
 
 export interface RefreshResult {
   skipped: boolean;
@@ -121,11 +122,16 @@ export async function enrichPersonRecord(env: Env, person: PersonRecord): Promis
           enrichedAt: null,
         });
       } else {
+        const review = employerNeedsReview(enriched.company);
+        const employerNote = review
+          ? ` Current employer is ${enriched.company}, not Simplii Financial. The person stays on the roster for review.`
+          : "";
         await updatePersonEnrichment(env.DB, person.id, {
           ...mergeEnrichment(person, enriched),
           enrichmentStatus: "enriched",
-          enrichmentNote: `Enriched with ${provider.name}.`,
+          enrichmentNote: `Enriched with ${provider.name}.${employerNote}`,
           enrichedAt: new Date().toISOString(),
+          employerReview: review,
         });
       }
     } catch (error) {
@@ -162,6 +168,7 @@ function snapshot(person: PersonRecord) {
     topics: person.topics,
     skills: person.skills,
     location: person.location,
+    employerReview: person.employerReview,
   };
 }
 

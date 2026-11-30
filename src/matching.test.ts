@@ -126,4 +126,32 @@ describe("scoreMatch", () => {
 
     expect(rankOpportunities(profile, [later, sooner]).map((item) => item.id)).toEqual(["sooner", "later"]);
   });
+
+  it("prefers banking and design topics and names a Simplii role", () => {
+    const director = person({
+      seniority: "senior",
+      title: "Director, Product",
+      company: "Simplii Financial",
+      topics: ["product management"],
+      location: "Toronto",
+    });
+    const fintech = opportunity({
+      id: "fintech",
+      title: "Digital banking product CFP",
+      summary: "Call for speakers on digital banking and product management.",
+      location: "Toronto",
+    });
+    const generic = opportunity({
+      id: "generic",
+      title: "Call for speakers",
+      summary: "A public call for speakers.",
+      location: "Toronto",
+    });
+
+    const ranked = rankOpportunities(director, [generic, fintech]);
+
+    expect(ranked.map((item) => item.id)).toEqual(["fintech", "generic"]);
+    expect(ranked[0].reason).toContain("Director, Product at Simplii Financial");
+    expect(ranked[0].reason.toLowerCase()).toContain("product management");
+  });
 });

@@ -1,0 +1,1 @@
+ALTER TABLE people ADD COLUMN employer_review INTEGER NOT NULL DEFAULT 0;

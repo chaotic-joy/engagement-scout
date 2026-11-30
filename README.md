@@ -1,6 +1,6 @@
-# Engagement Scout
+# Engagement Scout — for Simplii Financial
 
-Engagement Scout keeps a roster of people and finds **real public engagement opportunities** for them: conference and meetup speaking, calls for proposals, panels, podcasts, and keynotes for senior and expert profiles; case-competition judging, hackathon judging, mentoring, and career panels for junior and intermediate profiles. The focus is Toronto, the rest of Canada, and virtual events.
+Engagement Scout is an internal tool for employees of Simplii Financial, the Canadian direct bank in Toronto and part of CIBC. It keeps a roster and finds **real public engagement opportunities** weighted toward fintech, banking and financial services, digital banking, design (UX, product, and service design), product management, engineering, data, marketing, and leadership. Senior and expert profiles lean toward speaking, CFPs, panels, podcasts, and keynotes. Junior and intermediate profiles lean toward case-competition judging, hackathon judging, mentoring, and career panels. The focus is Toronto, the rest of Canada, and virtual events, including women-in-finance and DEI panels and university career panels.
 
 The site is a Cloudflare Worker. Static pages live in `public/`. The Worker serves `/api/*`. People, opportunities, matches, and refresh history are stored in D1. A Cron Trigger runs every day at 13:00 UTC. There are no user accounts. Put the hostname behind [Cloudflare Access](#cloudflare-access) so only your team can open it.
 
@@ -39,9 +39,15 @@ CSV columns:
 | `seniority` | no | `junior`, `intermediate`, `senior`, `expert`, or words such as Director, VP, Chief, Analyst |
 | `topics` | no | Commas, semicolons, or pipes. A `skills` column is folded into topics |
 | `location` | no | `city` is also accepted |
-| `company` | no | Optional. Enrichment fills it when a key is set |
+| `company` | no | Defaults to Simplii Financial when the cell is blank. An explicit value is kept |
 
-Upload the file on the roster page, or `POST /api/people/import` with `{"csv":"..."}` or a `text/csv` body.
+Upload the file on the roster page, or `POST /api/people/import` with `{"csv":"..."}` or a `text/csv` body. Adding someone from the form uses the same company default.
+
+If enrichment returns a current employer other than Simplii Financial or CIBC, the person stays on the roster and the row is flagged **Review employer**. CIBC is treated as the same employer because Simplii is part of CIBC.
+
+## Privacy
+
+Enrichment sends LinkedIn URLs to a paid provider (People Data Labs by default, or Apollo). Use it only with Simplii Financial’s approval, and only for employees. The same note is on every page of the app. The roster and the enrichment responses stay in this Worker’s D1 database. Do not put API keys in the repo.
 
 ## Enrichment
 
@@ -76,7 +82,7 @@ People Data Labs is the default because a LinkedIn URL is a first-class lookup, 
 npx wrangler secret put SEARCH_API_KEY
 ```
 
-The daily cron, and **Refresh opportunities** on the Activity page, run a fixed set of Toronto and Canada queries (speaking, CFPs, podcasts, case competitions, hackathons, mentoring, career panels) plus up to four queries built from topics on the roster. That is at most 14 searches a day, about 420 a month.
+The daily cron, and **Refresh opportunities** on the Activity page, run Toronto and Canada queries aimed at Simplii’s work: fintech and digital-banking CFPs, design and product conferences, engineering, data, and marketing events, leadership panels, women-in-finance and DEI panels, Rotman, Ivey, Schulich, Smith, Desautels, and JDC West case competitions, hackathon judging, university career panels, and mentoring, plus virtual events those queries surface. Up to two extra queries come from topics on the roster. That is at most 14 searches a day, about 420 a month.
 
 ### Pricing checked 30 Nov 2026
 
@@ -86,7 +92,7 @@ The daily cron, and **Refresh opportunities** on the Activity page, run a fixed 
 
 Tavily is the default because the free tier needs no card and a basic search returns a snippet long enough to read a deadline or a city without a second fetch.
 
-Known sites in the query list include Sessionize, PaperCall, and the Canadian business schools Rotman, Ivey, Schulich, Smith, and Desautels, plus JDC West. Those queries still only save rows that come back from the search API.
+Known sites in the query list include Sessionize and the Canadian business schools Rotman, Ivey, Schulich, Smith, and Desautels, plus JDC West. Those queries still only save rows that come back from the search API.
 
 ## Matching
 
@@ -94,8 +100,9 @@ Each person is scored against each opportunity:
 
 - Senior and expert profiles prefer speaking, CFPs, panels, podcasts, and keynotes. Expert profiles get an extra bump for keynotes and panels.
 - Junior and intermediate profiles prefer judging, hackathons, mentoring, career panels, and case competitions.
-- Shared topics add points. Toronto adds points for a Toronto person. A Canadian city adds a smaller amount. Virtual events add a little and are not penalized for city.
-- A short reason is stored with the score. Weak mismatches are not shown.
+- Shared topics add points. Opportunities in fintech, banking, digital banking, design, product management, engineering, data, marketing, leadership, or women-in-finance get an extra bump.
+- Toronto adds points for a Toronto person. A Canadian city adds a smaller amount. Virtual events add a little and are not penalized for city.
+- A short reason is stored with the score. When the person is at Simplii Financial, the reason names their title. Weak mismatches are not shown.
 
 On an opportunity or a person’s matches, mark a row **Saved**, **Applied**, or **Not relevant**. Choosing the active state again returns it to new. Saved, applied, and not relevant rows are kept when scores are recalculated.
 

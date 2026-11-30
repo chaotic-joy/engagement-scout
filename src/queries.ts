@@ -1,16 +1,18 @@
 import type { Seniority } from "./domain";
 
 const BASE_QUERIES = [
-  "call for speakers conference Toronto 2026 OR 2027",
-  "call for proposals CFP Canada technology conference 2026 OR 2027",
-  "site:sessionize.com Toronto call for speakers",
-  "site:papercall.io Canada call for proposals",
-  "podcast guest Toronto OR Canada technology OR business",
-  "keynote OR panel call for speakers Canada conference",
-  'case competition judge volunteer Rotman OR Ivey OR Schulich OR "Smith School" OR Desautels OR "JDC West"',
-  'hackathon judge Toronto OR "University of Toronto" OR Waterloo',
-  "mentor volunteer Toronto technology OR business",
-  "career panel OR alumni panel volunteer Toronto OR Rotman OR Ivey OR Sauder",
+  'fintech OR "digital banking" OR "financial services" call for speakers Toronto OR Canada 2026 OR 2027',
+  '"product management" OR "product design" OR UX conference CFP Toronto OR Canada',
+  "site:sessionize.com (fintech OR banking OR design OR engineering) (Toronto OR Canada)",
+  '"women in finance" OR "women in banking" OR DEI panel Toronto OR Canada',
+  "engineering OR data OR marketing conference call for speakers Toronto OR Canada banking OR fintech",
+  'leadership keynote OR panel (banking OR fintech OR "financial services") Canada',
+  'case competition judge (Rotman OR Ivey OR Schulich OR "Smith School" OR Desautels OR "JDC West") (finance OR business)',
+  'hackathon judge Toronto (fintech OR banking OR design OR "University of Toronto")',
+  "career panel OR alumni panel university Toronto (finance OR design OR technology) (Rotman OR Ivey OR Sauder)",
+  'mentor Toronto (fintech OR "product design" OR engineering OR marketing)',
+  'podcast guest (fintech OR banking OR "digital banking") Canada',
+  '"service design" OR UX meetup Toronto call for speakers',
 ];
 
 export function buildQueries(people: Array<{ seniority: Seniority; topics: string[] }>): string[] {
@@ -26,8 +28,8 @@ export function buildQueries(people: Array<{ seniority: Seniority; topics: strin
 
   const extras = [...counts.entries()]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, 4)
-    .map(([topic]) => `"${topic}" (CFP OR mentor OR judge OR speaker) (Toronto OR Canada)`);
+    .slice(0, 2)
+    .map(([topic]) => `"${topic}" (CFP OR mentor OR judge OR speaker) (Toronto OR Canada) (fintech OR banking OR design OR technology)`);
 
   return [...BASE_QUERIES, ...extras].slice(0, 14);
 }
