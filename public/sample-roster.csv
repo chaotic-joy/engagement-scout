@@ -1,0 +1,5 @@
+name,linkedin_url,title,seniority,topics,location
+Sample: Avery Chen,https://www.linkedin.com/in/sample-avery-chen,"Director, Product",senior,"product; fintech; cloud",Toronto
+Sample: Morgan Ellis,https://www.linkedin.com/in/sample-morgan-ellis,Chief Scientist,expert,"machine learning; data engineering; ai",Toronto
+Sample: Sam Okonkwo,https://www.linkedin.com/in/sample-sam-okonkwo,Consulting Analyst,junior,"consulting; finance; case competitions",Toronto
+Sample: Riley Singh,https://www.linkedin.com/in/sample-riley-singh,Software Engineer,intermediate,"software; hackathons; climate",Canada
